@@ -4,11 +4,12 @@
   "main": "retired-api.js",
   "compatibility_date": "2025-09-27",
   "observability": {
-    "enabled": true
+    "enabled": false
   },
   "vars": {
     "ALLOWED_ORIGINS": "https://screen-ordering-flow.nnelson.workers.dev,https://screens.helpful.place,https://screen-ordering-flow.vercel.app",
     "RESEND_FROM": "Helpful ACE Screen Quotes <quotes@skyecos.com>"
   },
-  "preview_urls": false
+  "preview_urls": false,
+  "workers_dev": false
 }

@@ -3,11 +3,12 @@
   "name": "screen-ordering-flow",
   "compatibility_date": "2025-09-27",
   "observability": {
-    "enabled": true
+    "enabled": false
   },
   "compatibility_flags": [
     "nodejs_compat"
   ],
   "main": "retired.js",
-  "preview_urls": false
+  "preview_urls": false,
+  "workers_dev": false
 }
