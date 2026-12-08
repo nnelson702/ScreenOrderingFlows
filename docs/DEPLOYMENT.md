@@ -1,183 +1,24 @@
-# Deployment
+# Deployment and retirement
 
-## Purpose
+Public ordering closed on December 7, 2026 (Pacific time). This document applies to the Helpful ACE Screen Ordering Flow.
 
-This document captures the known deployment and environment model for the Screen Ordering Flow.
+## Verified shutdown
 
-Deployment facts must be kept current. If the live hosting path changes, update this document and `docs/README.md`.
+| Resource | State |
+| --- | --- |
+| Vercel project `screen-ordering-flows` | Paused. The custom domain `screens.helpful.place` and the project’s `.vercel.app` address returned HTTP 503 with `DEPLOYMENT_PAUSED`. |
+| Cloudflare storefront `screen-ordering-flow` | The root Wrangler configuration deploys `retired.js`. All paths return HTTP 410 and direct existing customers to their store. |
+| Cloudflare API `screen-ordering-api` | The API Wrangler configuration deploys `retired-api.js`. Quote, staff and vendor paths return HTTP 410. Only POST requests to `/api/stripe/webhook` reach the original signature-verifying payment handler for reconciliation. |
+| Cloudflare version URLs | Both Wrangler configurations disable them. The previous production version URLs returned HTTP 404. |
+| Supabase project `ScreenQuotes` | The `close_helpful_ace_quote_intake` migration blocks inserts on `public.quotes`. Existing records are available to authorized operators for fulfillment and reconciliation. |
+| Parent-site page | `https://www.helpful.place/screens` embeds the retired Cloudflare storefront. The parent page can still load while its ordering form is closed. |
 
-## Confirmed live URLs
+Verify closure with read-only requests to the public homepage, the storefront Worker and the API quote route. The original application files remain in Git history and in this repository. The last application commit before retirement was `45be69cf29e7d1d4dfa8021d989de4d8452ca219`.
 
-```text
-Customer/internal quote flow: https://www.screens.helpful.place
-Staff portal:                 https://www.screens.helpful.place/staff
-```
+## Retirement checklist
 
-Older references to `https://www.helpful.place/screens` or `/screensadmin` are historical unless intentionally restored.
-
-## Known external systems
-
-```text
-GitHub                 source repo and documentation
-Cloudflare Pages       likely static/edge hosting layer
-Cloudflare Workers     API runtime indicated by api/wrangler.jsonc
-Supabase               quote, item, staff, and status data
-Stripe                 payment and webhook flow
-Resend                 email sending
-Helpful.Place          business web property and screen subdomain context
-Squarespace            current business website context
-GoDaddy                domain/DNS/vendor account context
-```
-
-The exact static hosting path should be verified before major deployment changes.
-
-## Worker deployment config
-
-Worker config file:
-
-```text
-api/wrangler.jsonc
-```
-
-Current configured Worker name:
-
-```text
-screen-ordering-api
-```
-
-Current configured entrypoint:
-
-```text
-worker-production.js
-```
-
-This points to:
-
-```text
-api/worker-production.js
-```
-
-Do not switch back to `worker-diagnostics.js`. That temporary wrapper was removed.
-
-## Worker architecture
-
-`api/worker-production.js` is the deployed entrypoint.
-
-It delegates normal requests to:
-
-```text
-api/worker.js
-```
-
-It also preserves production guards for:
-
-```text
-same-status lifecycle email idempotency
-in_production vendor packet suppression behavior
-```
-
-## Environment variables
-
-Document variable names only. Do not commit values.
-
-Known/expected Worker environment variables include:
-
-```text
-ALLOWED_ORIGINS
-RESEND_FROM
-SUPABASE_URL
-SUPABASE_SERVICE_ROLE_KEY
-STRIPE_SECRET_KEY
-STRIPE_WEBHOOK_SECRET
-STAFF_SESSION_HOURS
-```
-
-Other keys may exist depending on current implementation. Inspect `api/worker.js` before changing Worker environment configuration.
-
-## Allowed origins
-
-Current `api/wrangler.jsonc` should be reviewed if the live frontend URL changes.
-
-Confirmed URLs that may need CORS coverage:
-
-```text
-https://www.screens.helpful.place
-https://www.screens.helpful.place/staff
-```
-
-If requests fail from the browser but work directly, inspect CORS first.
-
-## Static app deployment
-
-Primary static files:
-
-```text
-index.html
-styles.css
-app.js
-hardware-tiles.js
-staff.html
-quote.html
-vendor-forms.html
-vendor-window-form.html
-vendor-window-form.js
-vendor-door-form.js
-vendor-pagination.js
-staff-vendor-forms.js
-staff-dashboard-v4-1-filters.js
-assets/
-swatches/
-```
-
-The exact static hosting route should be verified in Cloudflare/Squarespace/GoDaddy before making DNS or host changes.
-
-## Deployment checklist
-
-Before deployment:
-
-```text
-confirm changed files
-confirm no accidental pricing/delivery/tax/store-routing changes
-review docs if behavior changed
-run local syntax checks if available
-```
-
-After deployment:
-
-```text
-open https://www.screens.helpful.place
-open https://www.screens.helpful.place/staff
-submit a test quote
-confirm customer email
-confirm selected store email
-mark In Production
-repeat In Production and confirm no duplicate lifecycle email
-mark Ready
-repeat Ready and confirm no duplicate ready email
-open vendor/production form path
-```
-
-## Rollback approach
-
-If deployment breaks critical behavior:
-
-1. Identify last known good commit.
-2. Revert the breaking commit or restore prior deployment in the hosting platform.
-3. Confirm app load, quote submit, store email routing, and staff status workflow.
-4. Document the incident and affected commit.
-
-Critical behavior includes:
-
-```text
-app loads
-quote submits
-store receives selected-store email
-customer receives quote email
-status update works
-production/vendor form path works
-pricing/delivery/totals remain correct
-```
-
-## Deployment change rule
-
-Any change to hosting, domain, Worker entrypoint, CORS origins, DNS, or environment variables must update this file.
+1. Reconcile orders that are marked paid and still in production or ready against store and vendor records. Keep any private customer and financial records in an access-controlled system.
+2. Confirm outstanding payment events in the legacy Stripe account. Once reconciled, disable the endpoint for this application and retire its remaining payment handler.
+3. Remove the order embed and store links, printed flyers and job aids. Remove the legacy subdomain’s DNS record before releasing its hosting assignment.
+4. Archive the dedicated Apps Script error logger after confirming its ownership and other callers. Retire dedicated Worker credentials, staff access and sessions after handoff. Check credential ownership before revocation.
+5. Export and verify the required order, line-item and audit records before decommissioning the dedicated database and hosting projects. Archive this repository after removing deployment connections.

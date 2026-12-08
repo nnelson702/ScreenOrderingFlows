@@ -1,5 +1,7 @@
 # Documentation Index
 
+Public ordering closed on December 7, 2026 (Pacific time). The [deployment and retirement record](DEPLOYMENT.md) contains the current service state and remaining closeout work. The material below describes the application before retirement.
+
 ## Purpose
 
 This folder contains the operational, technical, testing, and decision documentation for the Screen Ordering Flow.
@@ -66,9 +68,9 @@ Current decision records:
 0006-future-affiliate-subdomain-model.md
 ```
 
-## Current confirmed URLs
+## Historical URLs
 
-Current confirmed application URLs:
+Former application addresses:
 
 ```text
 Customer/internal quote flow: https://www.screens.helpful.place
@@ -97,7 +99,7 @@ If deployment reality differs from this list, update `DEPLOYMENT.md` and this in
 
 ## Audience model
 
-This system currently serves internal employees managing customer quotes. Future versions may serve external customers directly and affiliate subdomain users.
+The system served store employees managing customer quotes.
 
 Current documentation should remain accurate for the internal tool while explicitly marking affiliate behavior as future-state only.
 
