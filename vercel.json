@@ -1,44 +1,12 @@
 {
-  "cleanUrls": true,
-  "trailingSlash": false,
-  "rewrites": [
+  "routes": [
     {
-      "source": "/api/health",
-      "destination": "https://screen-ordering-api.nnelson.workers.dev/health"
-    },
-    {
-      "source": "/api/:path*",
-      "destination": "https://screen-ordering-api.nnelson.workers.dev/api/:path*"
-    },
-    {
-      "source": "/staff",
-      "destination": "/staff.html"
-    },
-    {
-      "source": "/quote",
-      "destination": "/quote.html"
-    }
-  ],
-  "headers": [
-    {
-      "source": "/staff",
-      "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive"}]
-    },
-    {
-      "source": "/staff.html",
-      "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive"}]
-    },
-    {
-      "source": "/quote",
-      "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive"}]
-    },
-    {
-      "source": "/quote.html",
-      "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive"}]
-    },
-    {
-      "source": "/api/:path*",
-      "headers": [{"key": "X-Robots-Tag", "value": "noindex, nofollow, noarchive"}]
+      "src": "/.*",
+      "status": 410,
+      "headers": {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex"
+      }
     }
   ]
 }
